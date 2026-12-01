@@ -15,88 +15,240 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="barra">
-    <h1>☕ Cafetería Móvil</h1>
-    <button id="btnInstalar" class="btn-claro" hidden>⬇ Instalar app</button>
-  </header>
+  <!-- ======================= INICIO DE SESIÓN (sin sesión no se entra a ninguna sección) ======================= -->
+  <section id="pantallaLogin" class="pantalla-login" hidden>
+    <div class="login-marca">
+      <div class="logo" aria-hidden="true">☕</div>
+      <h1>Cafetería Móvil</h1>
+      <p>Inicia sesión para continuar</p>
+    </div>
 
-  <div id="avisoRed" class="aviso-red" hidden role="status">📴 Sin conexión: puedes ver el menú y tus pedidos guardados, pero no enviar pedidos.</div>
-  <div id="avisoVersion" class="aviso-version" hidden role="status">Hay una versión nueva. <button id="btnActualizar" class="btn-link">Actualizar</button></div>
+    <form id="formLogin" class="tarjeta-login" novalidate autocomplete="on">
+      <h2>Iniciar sesión</h2>
+      <label>Usuario
+        <input id="loginUsuario" maxlength="40" autocomplete="username" autocapitalize="off" spellcheck="false">
+        <small class="contador"><span id="cuentaUsuario">0</span>/30</small>
+      </label>
+      <label>Contraseña
+        <span class="con-ojo">
+          <input id="loginContrasena" type="password" maxlength="70" autocomplete="current-password">
+          <button type="button" class="ojo" data-para="loginContrasena" aria-label="Mostrar contraseña">👁</button>
+        </span>
+        <small class="nota">Mínimo 8 caracteres</small>
+      </label>
+      <p id="errLogin" class="error-general" role="alert"></p>
+      <button id="btnLogin" class="btn-principal">Iniciar sesión</button>
+      <p class="centro"><button type="button" class="btn-link" id="irRegistro">¿No tienes cuenta? Crea una</button></p>
+    </form>
 
-  <main>
-    <!-- ============ MENÚ ============ -->
-    <section id="menu" class="vista">
-      <div class="buscador">
-        <span aria-hidden="true">🔍</span>
-        <input id="buscar" type="search" placeholder="Buscar café, postres..." autocomplete="off" aria-label="Buscar en el menú">
+    <form id="formRegistro" class="tarjeta-login" novalidate hidden>
+      <h2>Crear cuenta</h2>
+      <label>Nombre <input id="regNombre" maxlength="60" autocomplete="name"><small class="error" id="errRegNombre"></small></label>
+      <label>Usuario <input id="regUsuario" maxlength="30" autocomplete="username" autocapitalize="off"><small class="error" id="errRegUsuario"></small></label>
+      <label>Contraseña
+        <span class="con-ojo"><input id="regContrasena" type="password" maxlength="64" autocomplete="new-password">
+          <button type="button" class="ojo" data-para="regContrasena" aria-label="Mostrar contraseña">👁</button></span>
+        <small class="error" id="errRegContrasena"></small>
+      </label>
+      <label>Confirmar contraseña <input id="regConfirmacion" type="password" maxlength="64" autocomplete="new-password"><small class="error" id="errRegConfirmacion"></small></label>
+      <p id="errRegistro" class="error-general" role="alert"></p>
+      <button id="btnRegistro" class="btn-principal">Crear cuenta</button>
+      <p class="centro"><button type="button" class="btn-link" id="irLogin">Ya tengo cuenta</button></p>
+    </form>
+  </section>
+
+  <!-- ======================= APP ======================= -->
+  <div id="app" hidden>
+    <header class="barra">
+      <h1>☕ Cafetería Móvil</h1>
+      <div class="barra-der">
+        <button id="btnInstalar" class="btn-claro" hidden>⬇ Instalar</button>
+        <button id="btnSalir" class="btn-claro" title="Cerrar sesión">Salir ⎋</button>
       </div>
-      <p id="estadoMenu" class="estado"></p>
-      <div id="listaProductos" class="productos"></div>
-    </section>
+    </header>
 
-    <!-- ============ CARRITO ============ -->
-    <section id="carrito" class="vista" hidden>
-      <h2>Tu carrito</h2>
-      <div id="listaCarrito"></div>
-      <p id="carritoVacio" class="estado">Tu carrito está vacío. Agrega productos desde el menú.</p>
+    <div id="avisoRed" class="aviso-red" hidden role="status">📴 Sin conexión: puedes ver el menú, tu carrito, tus pedidos guardados y tus usuarios, pero no enviar pedidos.</div>
+    <div id="avisoVersion" class="aviso-version" hidden role="status">Hay una versión nueva. <button id="btnActualizar" class="btn-link">Actualizar</button></div>
 
-      <form id="formPedido" novalidate hidden>
-        <p class="total">Total estimado: <b id="totalCarrito">$0.00</b></p>
-        <p class="nota">El total final lo calcula el servidor con los precios vigentes.</p>
-
-        <h3>Tus datos</h3>
-        <label>Nombre
-          <input id="nombre" maxlength="60" autocomplete="name" required>
-          <small class="error" id="errNombre"></small>
-        </label>
-        <label>Teléfono (10 dígitos)
-          <input id="telefono" inputmode="numeric" maxlength="10" autocomplete="tel" required>
-          <small class="error" id="errTelefono"></small>
-        </label>
-        <label>Notas (opcional)
-          <textarea id="notas" maxlength="150" rows="2"></textarea>
-          <small class="contador"><span id="cuentaNotas">0</span>/150</small>
-        </label>
-
-        <div class="tarjeta-ubicacion">
-          <b>Entrega en el campus (opcional)</b>
-          <p class="nota">Comparte tu ubicación actual para que te lleven el pedido.</p>
-          <button type="button" id="btnUbicacion" class="btn-secundario">📍 Usar mi ubicación</button>
-          <p id="estadoUbicacion" class="nota"></p>
+    <main>
+      <!-- ============ MENÚ ============ -->
+      <section id="menu" class="vista">
+        <div class="buscador">
+          <span aria-hidden="true">🔍</span>
+          <input id="buscar" type="search" placeholder="Buscar café, postres..." autocomplete="off" aria-label="Buscar en el menú">
         </div>
+        <p id="estadoMenu" class="estado"></p>
+        <div id="listaProductos" class="productos"></div>
+      </section>
 
-        <p id="errPedido" class="error-general" role="alert"></p>
-        <button type="submit" id="btnEnviar" class="btn-principal">Enviar pedido</button>
-      </form>
-    </section>
+      <!-- ============ CARRITO ============ -->
+      <section id="carrito" class="vista" hidden>
+        <div class="cab-seccion">
+          <h2>Tus productos</h2>
+          <button id="btnVaciar" class="btn-peligro" hidden>🗑 Vaciar todo</button>
+        </div>
+        <div id="listaCarrito"></div>
+        <p id="carritoVacio" class="estado">Tu carrito está vacío. Agrega productos desde el menú.</p>
 
-    <!-- ============ MIS PEDIDOS ============ -->
-    <section id="pedidos" class="vista" hidden>
-      <h2>Mis pedidos</h2>
-      <form id="formFolio" class="buscador">
-        <input id="folioBuscar" placeholder="Consultar folio (ej. CMD-7K3F9Q)" autocomplete="off" aria-label="Folio">
-        <button class="btn-secundario">Buscar</button>
-      </form>
-      <p class="nota">
-        <button id="btnAvisos" class="btn-link" type="button">🔔 Avisarme cuando mi pedido esté listo</button>
-      </p>
-      <p id="estadoPedidos" class="estado"></p>
-      <div id="listaPedidos"></div>
-    </section>
-  </main>
+        <form id="formPedido" novalidate hidden>
+          <p class="total">Total estimado: <b id="totalCarrito">$0.00</b></p>
+          <p class="nota">El total final lo calcula el servidor con los precios vigentes.</p>
 
-  <!-- Comanda que se muestra al enviar el pedido -->
+          <h3>Tus datos</h3>
+          <label>Nombre
+            <input id="nombre" maxlength="60" autocomplete="name" required>
+            <small class="error" id="errNombre"></small>
+          </label>
+          <label>Teléfono (10 dígitos)
+            <input id="telefono" inputmode="numeric" maxlength="10" autocomplete="tel" required>
+            <small class="error" id="errTelefono"></small>
+          </label>
+          <label>Notas (opcional)
+            <textarea id="notas" maxlength="150" rows="2"></textarea>
+            <small class="contador"><span id="cuentaNotas">0</span>/150</small>
+          </label>
+
+          <div class="tarjeta-ubicacion">
+            <b>Entrega en el campus (opcional)</b>
+            <p class="nota">Comparte tu ubicación actual para que te lleven el pedido.</p>
+            <button type="button" id="btnUbicacion" class="btn-secundario">📍 Usar mi ubicación</button>
+            <p id="estadoUbicacion" class="nota"></p>
+          </div>
+
+          <p class="nota"><label class="check"><input type="checkbox" id="chkAvisar"> 🔔 Avisarme cuando mi pedido esté listo</label></p>
+          <p id="errPedido" class="error-general" role="alert"></p>
+          <button type="submit" id="btnEnviar" class="btn-principal">Enviar pedido</button>
+        </form>
+      </section>
+
+      <!-- ============ PEDIDOS ============ -->
+      <section id="pedidos" class="vista" hidden>
+        <form id="formConsulta" class="buscador">
+          <input id="consultaPedido" placeholder="Teléfono o folio (ej. CMD-7K3F9Q)" autocomplete="off" aria-label="Teléfono o folio">
+          <button class="btn-principal btn-chico">Consultar</button>
+        </form>
+        <p class="nota"><button id="btnAvisos" class="btn-link" type="button">🔔 Avisarme cuando mi pedido esté listo</button></p>
+        <p id="estadoPedidos" class="estado"></p>
+        <div id="listaPedidos"></div>
+      </section>
+
+      <!-- ============ USUARIOS (práctica 4: base de datos en el dispositivo) ============ -->
+      <section id="usuarios" class="vista" hidden>
+        <div class="encabezado-degradado">
+          <b>👤 Usuarios</b>
+          <span>Guardados en IndexedDB dentro de este dispositivo · funciona sin internet</span>
+        </div>
+        <form id="formUsuario" class="tarjeta" novalidate>
+          <h3 id="tituloUsuario">Registrar usuario</h3>
+          <label>Nombre <input id="usNombre" maxlength="60"><small class="error" id="errUsNombre"></small></label>
+          <label>Edad <input id="usEdad" inputmode="numeric" maxlength="3"><small class="error" id="errUsEdad"></small></label>
+          <label>Profesión / carrera <input id="usProfesion" maxlength="60"><small class="error" id="errUsProfesion"></small></label>
+          <label>Correo <input id="usCorreo" type="email" maxlength="80"><small class="error" id="errUsCorreo"></small></label>
+          <div class="fila-botones">
+            <button type="button" id="usCancelar" class="btn-secundario" hidden>Cancelar</button>
+            <button id="usGuardar" class="btn-principal">Guardar</button>
+          </div>
+        </form>
+        <button id="btnVerUsuarios" class="btn-tonal">👥 VER usuarios</button>
+        <p id="estadoUsuarios" class="estado">Presiona "VER usuarios" para consultar la tabla.</p>
+        <div id="listaUsuarios"></div>
+      </section>
+
+      <!-- ============ CONSULTA (práctica 3: información web) ============ -->
+      <section id="consulta" class="vista" hidden>
+        <div class="encabezado-degradado">
+          <b>🌐 Consulta de información</b>
+          <span>ConsultaWeb · extensión del sitio de la cafetería</span>
+        </div>
+        <div class="tarjeta">
+          <label>URL preasignada <input id="urlConsulta" class="mono" spellcheck="false" autocapitalize="off"></label>
+          <button type="button" id="btnRestaurarUrl" class="btn-link" hidden>↺ Restaurar URL original</button>
+        </div>
+        <button id="btnConsultar" class="btn-principal">CONSULTAR</button>
+        <div id="resultadoConsulta"><p class="estado">Presiona CONSULTAR para hacer la petición HTTP a la URL.</p></div>
+      </section>
+
+      <!-- ============ SOPORTE (Firebase: prácticas 7 y 9) ============ -->
+      <section id="soporte" class="vista" hidden>
+        <div id="soporteContenido"><p class="estado">Cargando Soporte…</p></div>
+      </section>
+
+      <!-- ============ BARISTA (solo cuentas con rol barista) ============ -->
+      <section id="barista" class="vista" hidden>
+        <div class="subtabs" role="tablist">
+          <button class="subtab activa" data-sub="baristaPedidos">☕ Pedidos</button>
+          <button class="subtab" data-sub="baristaCajones">📥 Cajones</button>
+        </div>
+        <div id="baristaPedidos">
+          <div class="cab-seccion">
+            <div><h2>☕ Pedidos por preparar</h2><p class="nota">Se actualiza cada 15 s</p></div>
+            <button id="btnRecargarBarista" class="btn-link">↻ Actualizar</button>
+          </div>
+          <p id="estadoBarista" class="estado"></p>
+          <div id="listaBarista"></div>
+        </div>
+        <div id="baristaCajones" hidden>
+          <div class="cab-seccion">
+            <div><h2>📥 Cajones de avisos</h2><p class="nota">Arriba los ocupados (el más antiguo primero), abajo los libres. Se actualiza cada 5 s.</p></div>
+            <button id="btnRecargarCajones" class="btn-link">↻ Actualizar</button>
+          </div>
+          <p id="estadoCajones" class="estado"></p>
+          <div id="listaCajones"></div>
+          <h3>⏳ En espera (<span id="cuentaEspera">0</span>)</h3>
+          <div id="listaEspera" class="nota">Nadie esperando.</div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="pestanas" aria-label="Secciones">
+      <a href="#menu" data-vista="menu">🏠<span>Menú</span></a>
+      <a href="#carrito" data-vista="carrito">🛒<span>Carrito <b id="cuentaCarrito" class="globo" hidden></b></span></a>
+      <a href="#pedidos" data-vista="pedidos">🧾<span>Pedidos</span></a>
+      <a href="#usuarios" data-vista="usuarios">👤<span>Usuarios</span></a>
+      <a href="#consulta" data-vista="consulta">🌐<span>Consulta</span></a>
+      <a href="#soporte" data-vista="soporte">🛠️<span>Soporte</span></a>
+      <a href="#barista" data-vista="barista" id="tabBarista" hidden>☕<span>Barista</span></a>
+    </nav>
+  </div>
+
+  <!-- Comanda que se muestra al enviar el pedido o al tocar "Ver comanda" -->
   <dialog id="dlgComanda">
+    <p id="tituloComanda" class="ok-titulo"></p>
     <div class="comanda" id="comanda"></div>
-    <button class="btn-principal" id="btnCerrarComanda">Listo</button>
+    <div class="fila-botones">
+      <button class="btn-secundario" id="btnCompartirComanda">📤 Compartir</button>
+      <button class="btn-principal" id="btnCerrarComanda">Cerrar</button>
+    </div>
   </dialog>
 
-  <nav class="pestanas" aria-label="Secciones">
-    <a href="#menu" data-vista="menu">🏠<span>Menú</span></a>
-    <a href="#carrito" data-vista="carrito">🛒<span>Carrito <b id="cuentaCarrito" class="globo" hidden></b></span></a>
-    <a href="#pedidos" data-vista="pedidos">🧾<span>Mis pedidos</span></a>
-  </nav>
+  <!-- Avisos entre cliente y barista (práctica 6) -->
+  <dialog id="dlgAvisos" class="dlg-grande">
+    <div class="cab-seccion">
+      <button class="btn-link" id="btnCerrarAvisos">← Volver</button>
+      <b>💬 Avisos · <span id="avisosFolio"></span></b>
+      <button class="btn-link" id="btnLimpiarAvisos">🧹 Limpiar</button>
+    </div>
+    <div class="tarjeta dispositivos" id="avisosDispositivos"></div>
+    <div class="emisor">
+      <span class="nota">Dispositivo emisor</span>
+      <div class="segmentado">
+        <button id="emisorCliente" class="activa">📱 Cliente</button>
+        <button id="emisorBarista">☕ Barista</button>
+      </div>
+      <p class="nota" id="avisosContador"></p>
+    </div>
+    <div id="avisosLista" class="chat"></div>
+    <p id="avisosEstado" class="error-general"></p>
+    <div id="avisosRapidas" class="rapidas"></div>
+    <form id="formAviso" class="fila-envio">
+      <input id="avisoTexto" maxlength="100" placeholder="Escribe un aviso…" autocomplete="off">
+      <button id="btnEnviarAviso" class="btn-principal btn-chico" disabled>Enviar</button>
+    </form>
+    <p class="nota">El botón se activa al escribir (los espacios no cuentan). Máximo 100 caracteres.</p>
+  </dialog>
 
-  <script src="app.js"></script>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

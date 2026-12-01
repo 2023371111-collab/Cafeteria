@@ -8,18 +8,22 @@
  *  - Estado de un pedido (GET pedidos.php?folio=): primero la red; sin internet, el último estado
  *    conocido, marcado con el encabezado X-Desde-Cache para que la app avise que puede estar viejo.
  *  - Enviar pedido (POST): NUNCA se guarda ni se finge; si no hay red la app lo informa.
+ *  - SDK de Firebase (www.gstatic.com): se guarda la primera vez para que Soporte abra sin internet.
+ *  - Avisos, barista, login e info.php: siempre a la red (son datos en vivo o con sesión).
  */
-const VERSION = 'cafeteria-v3';
+const VERSION = 'cafeteria-v4';
 const SHELL = `${VERSION}-shell`;
 const DATOS = `${VERSION}-datos`;
 
 // './' no se guarda aparte: la navegación sin red se responde con index.html
-const ESENCIALES = ['./index.html', './offline.html', './styles.css', './app.js'];
+const MODULOS = ['./js/main.js', './js/nucleo.js', './js/sesion.js', './js/menu.js', './js/pedidos.js', './js/avisos.js',
+  './js/usuarios.js', './js/consulta.js', './js/barista.js', './js/soporte.js', './js/firebase-config.js'];
+const ESENCIALES = ['./index.html', './offline.html', './styles.css', ...MODULOS];
 const ARCHIVOS_APP = [
   './index.html',
   './offline.html',
   './styles.css',
-  './app.js',
+  ...MODULOS,
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -74,6 +78,10 @@ self.addEventListener('fetch', (evento) => {
   }
   if (url.origin === self.location.origin) {
     evento.respondWith(cachePrimero(req, evento));
+    return;
+  }
+  if (url.origin === 'https://www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
+    evento.respondWith(cacheLibreria(req));
   }
 });
 
@@ -117,6 +125,16 @@ async function cachePrimero(req, evento) {
     return guardada;
   }
   return (await deRed) || (await cache.match('./offline.html'));
+}
+
+// Las versiones del SDK nunca cambian su contenido: primero la caché, si no, la red
+async function cacheLibreria(req) {
+  const cache = await caches.open(SHELL);
+  const guardada = await cache.match(req);
+  if (guardada) return guardada;
+  const resp = await fetch(req);
+  if (resp.ok) cache.put(req, resp.clone());
+  return resp;
 }
 
 // Tocar la notificación de "pedido listo" abre (o enfoca) la app en Mis pedidos
