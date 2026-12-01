@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cafetería Móvil</title>
+  <meta name="description" content="Pide en la cafetería de la UTEQ sin hacer fila y consulta cuándo está listo tu pedido.">
+  <meta name="theme-color" content="#6650a4">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cafetería">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>☕ Cafetería Móvil</h1>
+    <button id="btnInstalar" class="btn-claro" hidden>⬇ Instalar app</button>
+  </header>
+
+  <div id="avisoRed" class="aviso-red" hidden role="status">📴 Sin conexión: puedes ver el menú y tus pedidos guardados, pero no enviar pedidos.</div>
+  <div id="avisoVersion" class="aviso-version" hidden role="status">Hay una versión nueva. <button id="btnActualizar" class="btn-link">Actualizar</button></div>
+
+  <main>
+    <!-- ============ MENÚ ============ -->
+    <section id="menu" class="vista">
+      <div class="buscador">
+        <span aria-hidden="true">🔍</span>
+        <input id="buscar" type="search" placeholder="Buscar café, postres..." autocomplete="off" aria-label="Buscar en el menú">
+      </div>
+      <p id="estadoMenu" class="estado"></p>
+      <div id="listaProductos" class="productos"></div>
+    </section>
+
+    <!-- ============ CARRITO ============ -->
+    <section id="carrito" class="vista" hidden>
+      <h2>Tu carrito</h2>
+      <div id="listaCarrito"></div>
+      <p id="carritoVacio" class="estado">Tu carrito está vacío. Agrega productos desde el menú.</p>
+
+      <form id="formPedido" novalidate hidden>
+        <p class="total">Total estimado: <b id="totalCarrito">$0.00</b></p>
+        <p class="nota">El total final lo calcula el servidor con los precios vigentes.</p>
+
+        <h3>Tus datos</h3>
+        <label>Nombre
+          <input id="nombre" maxlength="60" autocomplete="name" required>
+          <small class="error" id="errNombre"></small>
+        </label>
+        <label>Teléfono (10 dígitos)
+          <input id="telefono" inputmode="numeric" maxlength="10" autocomplete="tel" required>
+          <small class="error" id="errTelefono"></small>
+        </label>
+        <label>Notas (opcional)
+          <textarea id="notas" maxlength="150" rows="2"></textarea>
+          <small class="contador"><span id="cuentaNotas">0</span>/150</small>
+        </label>
+
+        <div class="tarjeta-ubicacion">
+          <b>Entrega en el campus (opcional)</b>
+          <p class="nota">Comparte tu ubicación actual para que te lleven el pedido.</p>
+          <button type="button" id="btnUbicacion" class="btn-secundario">📍 Usar mi ubicación</button>
+          <p id="estadoUbicacion" class="nota"></p>
+        </div>
+
+        <p id="errPedido" class="error-general" role="alert"></p>
+        <button type="submit" id="btnEnviar" class="btn-principal">Enviar pedido</button>
+      </form>
+    </section>
+
+    <!-- ============ MIS PEDIDOS ============ -->
+    <section id="pedidos" class="vista" hidden>
+      <h2>Mis pedidos</h2>
+      <form id="formFolio" class="buscador">
+        <input id="folioBuscar" placeholder="Consultar folio (ej. CMD-7K3F9Q)" autocomplete="off" aria-label="Folio">
+        <button class="btn-secundario">Buscar</button>
+      </form>
+      <p class="nota">
+        <button id="btnAvisos" class="btn-link" type="button">🔔 Avisarme cuando mi pedido esté listo</button>
+      </p>
+      <p id="estadoPedidos" class="estado"></p>
+      <div id="listaPedidos"></div>
+    </section>
+  </main>
+
+  <!-- Comanda que se muestra al enviar el pedido -->
+  <dialog id="dlgComanda">
+    <div class="comanda" id="comanda"></div>
+    <button class="btn-principal" id="btnCerrarComanda">Listo</button>
+  </dialog>
+
+  <nav class="pestanas" aria-label="Secciones">
+    <a href="#menu" data-vista="menu">🏠<span>Menú</span></a>
+    <a href="#carrito" data-vista="carrito">🛒<span>Carrito <b id="cuentaCarrito" class="globo" hidden></b></span></a>
+    <a href="#pedidos" data-vista="pedidos">🧾<span>Mis pedidos</span></a>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>

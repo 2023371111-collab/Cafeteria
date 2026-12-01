@@ -1,0 +1,47 @@
+# =============================================
+# Publica la PWA (carpeta pwa/) en GitHub Pages con HTTPS en cada push que la modifique.
+# Requisito único: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# URL: https://2023371111-collab.github.io/Cafeteria/
+# =============================================
+name: Publicar PWA
+
+on:
+  push:
+    branches: [main]
+    paths: ['pwa/**', '.github/workflows/pwa.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pwa-pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    name: Publicar en GitHub Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v5
+
+      - name: Revisar que el manifiesto sea JSON válido
+        run: python3 -c "import json; m=json.load(open('pwa/manifest.webmanifest')); assert m['display']=='standalone' and m['icons']; print('manifiesto OK:', m['name'])"
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Empaquetar la carpeta pwa
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pwa
+
+      - name: Publicar
+        id: despliegue
+        uses: actions/deploy-pages@v4

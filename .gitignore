@@ -35,3 +35,9 @@ google-services.json
 /docs/capturas/
 /docs/practica11/
 /docs/practica12/
+
+# Respaldos del Word y recortes de imágenes generados por los scripts
+/docs/respaldos/
+/docs/documentacion/recortes*/
+/docs/estudio/
+/docs/practica9/
