@@ -114,9 +114,11 @@ if ('serviceWorker' in navigator) {
           if (nuevo.state === 'installed' && navigator.serviceWorker.controller) ofrecer(nuevo);
         });
       });
+      // Solo se recarga al cambiar de una versión a otra; la primera instalación no interrumpe nada
+      const habiaControlador = !!navigator.serviceWorker.controller;
       let recargado = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!recargado) { recargado = true; location.reload(); }
+        if (habiaControlador && !recargado) { recargado = true; location.reload(); }
       });
     } catch (e) {
       console.warn('No se pudo registrar el Service Worker', e);

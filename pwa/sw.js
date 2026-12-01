@@ -11,7 +11,7 @@
  *  - SDK de Firebase (www.gstatic.com): se guarda la primera vez para que Soporte abra sin internet.
  *  - Avisos, barista, login e info.php: siempre a la red (son datos en vivo o con sesión).
  */
-const VERSION = 'cafeteria-v4';
+const VERSION = 'cafeteria-v5';
 const SHELL = `${VERSION}-shell`;
 const DATOS = `${VERSION}-datos`;
 
