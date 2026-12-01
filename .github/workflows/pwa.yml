@@ -1,6 +1,6 @@
 # =============================================
 # Publica la PWA (carpeta pwa/) en GitHub Pages con HTTPS en cada push que la modifique.
-# Requisito único: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# Requisito único (ya activado el 2026-12-01): Settings → Pages → Source: "GitHub Actions".
 # URL: https://2023371111-collab.github.io/Cafeteria/
 # =============================================
 name: Publicar PWA
