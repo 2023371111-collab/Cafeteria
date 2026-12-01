@@ -21,12 +21,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  publicar:
-    name: Publicar en GitHub Pages
+  empaquetar:
+    name: Empaquetar la PWA
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.despliegue.outputs.page_url }}
     steps:
       - name: Descargar el código
         uses: actions/checkout@v5
@@ -42,6 +39,14 @@ jobs:
         with:
           path: pwa
 
+  publicar:
+    name: Publicar en GitHub Pages
+    needs: empaquetar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
       - name: Publicar
         id: despliegue
         uses: actions/deploy-pages@v4
