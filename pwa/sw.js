@@ -9,7 +9,7 @@
  *    conocido, marcado con el encabezado X-Desde-Cache para que la app avise que puede estar viejo.
  *  - Enviar pedido (POST): NUNCA se guarda ni se finge; si no hay red la app lo informa.
  */
-const VERSION = 'cafeteria-v2';
+const VERSION = 'cafeteria-v3';
 const SHELL = `${VERSION}-shell`;
 const DATOS = `${VERSION}-datos`;
 

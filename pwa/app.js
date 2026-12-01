@@ -400,7 +400,13 @@ setInterval(() => { if (document.visibilityState === 'visible' && navigator.onLi
 
 // ------------------------------------------------------------------ notificación "pedido listo"
 $('btnAvisos').addEventListener('click', async () => {
-  if (!('Notification' in window)) { $('estadoPedidos').textContent = 'Este navegador no permite notificaciones.'; return; }
+  if (!('Notification' in window)) {
+    // En iPhone los avisos solo existen cuando la app ya está instalada en la pantalla de inicio (iOS 16.4+)
+    $('estadoPedidos').textContent = /iPhone|iPad|iPod/.test(navigator.userAgent)
+      ? 'En iPhone primero instala la app (Compartir → "Agregar a inicio") y ábrela desde el ícono para activar los avisos.'
+      : 'Este navegador no permite notificaciones.';
+    return;
+  }
   const permiso = await Notification.requestPermission();
   $('estadoPedidos').textContent = permiso === 'granted'
     ? '🔔 Listo: te avisaremos cuando tu pedido esté listo (con la app abierta o en segundo plano).'
@@ -426,7 +432,17 @@ window.addEventListener('beforeinstallprompt', (e) => {
   eventoInstalar = e;
   $('btnInstalar').hidden = false;
 });
+// iPhone/iPad: Safari no tiene beforeinstallprompt; se instala con Compartir → "Agregar a inicio"
+const esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const yaInstalada = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (esIOS && !yaInstalada) $('btnInstalar').hidden = false;
+
 $('btnInstalar').addEventListener('click', async () => {
+  if (esIOS && !eventoInstalar) {
+    alert('Para instalar en iPhone:\n\n1. Abre esta página en Safari.\n2. Toca el botón Compartir (cuadro con flecha ⬆).\n3. Elige "Agregar a inicio" y luego "Agregar".\n\nLa app aparecerá en tu pantalla de inicio como cualquier otra.');
+    return;
+  }
   if (!eventoInstalar) return;
   eventoInstalar.prompt();
   await eventoInstalar.userChoice;
