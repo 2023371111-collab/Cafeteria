@@ -9,12 +9,13 @@
  *    conocido, marcado con el encabezado X-Desde-Cache para que la app avise que puede estar viejo.
  *  - Enviar pedido (POST): NUNCA se guarda ni se finge; si no hay red la app lo informa.
  */
-const VERSION = 'cafeteria-v1';
+const VERSION = 'cafeteria-v2';
 const SHELL = `${VERSION}-shell`;
 const DATOS = `${VERSION}-datos`;
 
+// './' no se guarda aparte: la navegación sin red se responde con index.html
+const ESENCIALES = ['./index.html', './offline.html', './styles.css', './app.js'];
 const ARCHIVOS_APP = [
-  './',
   './index.html',
   './offline.html',
   './styles.css',
@@ -27,8 +28,21 @@ const ARCHIVOS_APP = [
   './icons/favicon-32.png'
 ];
 
+// Se guarda archivo por archivo (no con addAll, que es "todo o nada"): si falla un ícono, la app
+// igual queda instalada. Solo los archivos esenciales detienen la instalación si no se descargan.
 self.addEventListener('install', (evento) => {
-  evento.waitUntil(caches.open(SHELL).then((c) => c.addAll(ARCHIVOS_APP)));
+  evento.waitUntil((async () => {
+    const cache = await caches.open(SHELL);
+    for (const archivo of ARCHIVOS_APP) {
+      try {
+        const resp = await fetch(archivo, { cache: 'reload' });
+        if (!resp.ok) throw new Error(`${archivo}: HTTP ${resp.status}`);
+        await cache.put(archivo, resp);
+      } catch (e) {
+        if (ESENCIALES.includes(archivo)) throw e;
+      }
+    }
+  })());
 });
 
 // Al activar una versión nueva se borran los cachés de versiones anteriores
